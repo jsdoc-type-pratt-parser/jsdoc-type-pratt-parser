@@ -232,6 +232,93 @@ describe('typescript conditional', () => {
     })
   })
 
+  describe('should parse a conditional with an arrow function in `extends`', () => {
+    testFixture({
+      input: 'A extends () => string ? X : Y',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeConditional',
+        checksType: {
+          type: 'JsdocTypeName',
+          value: 'A'
+        },
+        extendsType: {
+          type: 'JsdocTypeFunction',
+          parameters: [],
+          arrow: true,
+          constructor: false,
+          parenthesis: true,
+          returnType: {
+            type: 'JsdocTypeName',
+            value: 'string'
+          }
+        },
+        trueType: {
+          type: 'JsdocTypeName',
+          value: 'X'
+        },
+        falseType: {
+          type: 'JsdocTypeName',
+          value: 'Y'
+        }
+      }
+    })
+  })
+
+  describe('should parse a conditional with an inferred type predicate in `extends`', () => {
+    testFixture({
+      input: 'A extends (x: any) => x is infer T ? T : B',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeConditional',
+        checksType: {
+          type: 'JsdocTypeName',
+          value: 'A'
+        },
+        extendsType: {
+          type: 'JsdocTypeFunction',
+          parameters: [
+            {
+              type: 'JsdocTypeKeyValue',
+              key: 'x',
+              right: {
+                type: 'JsdocTypeName',
+                value: 'any'
+              },
+              optional: false,
+              variadic: false
+            }
+          ],
+          arrow: true,
+          constructor: false,
+          parenthesis: true,
+          returnType: {
+            type: 'JsdocTypePredicate',
+            left: {
+              type: 'JsdocTypeName',
+              value: 'x'
+            },
+            right: {
+              type: 'JsdocTypeInfer',
+              element: {
+                type: 'JsdocTypeName',
+                value: 'T'
+              }
+            }
+          }
+        },
+        trueType: {
+          type: 'JsdocTypeName',
+          value: 'T'
+        },
+        falseType: {
+          type: 'JsdocTypeName',
+          value: 'B'
+        }
+      }
+    })
+  })
+
   describe('should throw with bad `infer` within a conditional', () => {
     it('throws the TypeScript-specific error', () => {
       expect(() => {

@@ -19,6 +19,7 @@ export class Parser {
   public readonly strictMode?: boolean
   public readonly asyncFunctionBody?: boolean
   public readonly classContext?: boolean
+  public inConditionalExtends = false
   private rangeStart: number
   private readonly range: boolean
   private readonly locStart: {
