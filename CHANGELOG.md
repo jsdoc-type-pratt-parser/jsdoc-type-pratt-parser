@@ -1,3 +1,11 @@
+## [9.5.1](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/compare/v9.5.0...v9.5.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **conditional parslet:** don't read the conditional's question mark as a nullable suffix ([a539c15](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/commit/a539c1526a127f0fac75c6e6d41d4c2c90e9c191))
+* **conditional parslet:** scope nullable suppression to top-level of `extends` ([c8462ab](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/commit/c8462aba2741764f818f1d609531d7a99802b973))
+
 # [9.5.0](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/compare/v9.4.0...v9.5.0) (2026-11-03)
 
 
