@@ -7,7 +7,7 @@ export const nullableParslet: ParsletFunction = (parser, precedence, left) => {
   const type = parser.lexer.current.type
   const next = parser.lexer.next.type
   const inferSuffix = left?.type === 'JsdocTypeInfer'
-  const conditionalMark = parser.inConditionalExtends && !isQuestionMarkUnknownType(next) && next !== ':' && next !== ']'
+  const conditionalMark = parser.conditionalExtendsDepth === parser.bracketDepth && !isQuestionMarkUnknownType(next) && next !== ':' && next !== ']'
 
   const accept = ((left === null) && type === '?' && !isQuestionMarkUnknownType(next)) ||
     ((left !== null) && !inferSuffix && !conditionalMark && type === '?' && Precedence.NULLABLE > precedence)
