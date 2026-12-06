@@ -19,7 +19,16 @@ export class Parser {
   public readonly strictMode?: boolean
   public readonly asyncFunctionBody?: boolean
   public readonly classContext?: boolean
-  public inConditionalExtends = false
+  /**
+   * Bracket nesting depth at which the `extends` operand of the innermost
+   * conditional is being parsed (or `null` if not in one). Used to avoid
+   * reading the conditional's `?` as a nullable suffix.
+   * @internal
+   */
+  public conditionalExtendsDepth: number | null = null
+
+  /** @internal */
+  public bracketDepth = 0
   private rangeStart: number
   private readonly range: boolean
   private readonly locStart: {
@@ -177,6 +186,12 @@ export class Parser {
         this.locStart.column = (this.lexer.current?.line ?? 0) > 0
           ? this.lexer.current?.column ?? 0
           : this.locStart.column + (this.lexer.current?.column ?? 0)
+      }
+      const consumed = this.lexer.current.type
+      if (consumed === '(' || consumed === '[' || consumed === '{' || consumed === '<') {
+        this.bracketDepth++
+      } else if (consumed === ')' || consumed === ']' || consumed === '}' || consumed === '>') {
+        this.bracketDepth--
       }
       this._lexer = this.lexer.advance()
       return true

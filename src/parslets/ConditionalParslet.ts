@@ -10,10 +10,14 @@ export const conditionalParslet = composeParslet({
   parseInfix: (parser, left) => {
     parser.consume('extends')
 
-    const { inConditionalExtends } = parser
-    parser.inConditionalExtends = true
-    const extendsType = assertRootResult(parser.parseType(Precedence.KEY_OF_TYPE_OF))
-    parser.inConditionalExtends = inConditionalExtends
+    const { conditionalExtendsDepth } = parser
+    parser.conditionalExtendsDepth = parser.bracketDepth
+    let extendsType
+    try {
+      extendsType = assertRootResult(parser.parseType(Precedence.KEY_OF_TYPE_OF))
+    } finally {
+      parser.conditionalExtendsDepth = conditionalExtendsDepth
+    }
 
     parser.consume('?')
 

@@ -319,6 +319,23 @@ describe('typescript conditional', () => {
     })
   })
 
+  describe('should still allow a nullable suffix nested within `extends`', () => {
+    it('parses a nullable inside a generic', () => {
+      const result = parse('A extends Array<string?> ? X : Y', 'typescript')
+      expect(result).to.deep.include({ type: 'JsdocTypeConditional' })
+      expect(JSON.stringify(result)).to.include('JsdocTypeNullable')
+    })
+  })
+
+  describe('should keep optional markers working in `extends`', () => {
+    it('parses an optional param and a nested conditional', () => {
+      const result = parse('A extends (x?: string) => void ? X : Y', 'typescript')
+      expect(JSON.stringify(result)).to.not.include('JsdocTypeNullable')
+      const nested = parse('A extends (B extends () => C ? D : E) ? X : Y', 'typescript')
+      expect(JSON.stringify(nested)).to.not.include('JsdocTypeNullable')
+    })
+  })
+
   describe('should throw with bad `infer` within a conditional', () => {
     it('throws the TypeScript-specific error', () => {
       expect(() => {
