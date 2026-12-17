@@ -345,7 +345,15 @@ export function stringifyRules ({
         }
         return `[${
           computedPropertyStringifier(result.value as Node).replace(/;$/v, '')
-        }](${
+        }]${
+          result.optional ? '?' : ''
+        }${
+          result.typeParameters !== undefined
+            ? `<${result.typeParameters.map(transform).join(`,${result.meta?.typeParameterSpacing ?? ' '}`)}>${
+              result.meta?.postGenericSpacing ?? ''
+            }`
+            : ''
+        }(${
           result.parameters.map(transform).join(`,${result.meta?.parameterSpacing ?? ' '}`)
         })${result.meta?.preReturnMarkerSpacing ?? ''}:${result.meta?.postReturnMarkerSpacing ?? ' '}${transform(result.returnType)}`
       }

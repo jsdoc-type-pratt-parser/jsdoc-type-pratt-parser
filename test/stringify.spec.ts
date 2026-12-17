@@ -1533,6 +1533,120 @@ describe('`stringifyRules`', () => {
     expect(result).to.equal(expected)
   })
 
+  it('should stringify a `JsdocTypeComputedMethod` of non-JSDocType with type parameters', () => {
+    const expected = '{[SomeObject.someType()]<T, U> (a: T, b: U): AnotherType}'
+    const rootResult: ObjectResult = {
+      type: 'JsdocTypeObject',
+      meta: {
+        separator: 'semicolon'
+      },
+      elements: [
+        {
+          type: 'JsdocTypeObjectField',
+          key: {
+            type: 'JsdocTypeComputedMethod',
+            optional: false,
+            typeParameters: [
+              {
+                type: 'JsdocTypeTypeParameter',
+                name: {
+                  type: 'JsdocTypeName',
+                  value: 'T'
+                }
+              },
+              {
+                type: 'JsdocTypeTypeParameter',
+                name: {
+                  type: 'JsdocTypeName',
+                  value: 'U'
+                }
+              }
+            ],
+            parameters: [
+              {
+                key: 'a',
+                optional: false,
+                right: {
+                  type: 'JsdocTypeName',
+                  value: 'T'
+                },
+                type: 'JsdocTypeKeyValue',
+                variadic: false
+              },
+              {
+                key: 'b',
+                optional: false,
+                right: {
+                  type: 'JsdocTypeName',
+                  value: 'U'
+                },
+                type: 'JsdocTypeKeyValue',
+                variadic: false
+              }
+            ],
+            meta: {
+              parameterSpacing: ' ',
+              typeParameterSpacing: ' ',
+              postGenericSpacing: ' '
+            },
+            value: {
+              body: [
+                {
+                  end: 21,
+                  expression: {
+                    arguments: [],
+                    callee: {
+                      computed: false,
+                      end: 19,
+                      object: {
+                        // @ts-expect-error Not the same `Identifier`
+                        end: 10,
+                        name: 'SomeObject',
+                        start: 0,
+                        type: 'Identifier'
+                      },
+                      property: {
+                        // @ts-expect-error Not the same `Identifier`
+                        end: 19,
+                        name: 'someType',
+                        start: 11,
+                        type: 'Identifier'
+                      },
+                      start: 0,
+                      type: 'MemberExpression'
+                    },
+                    end: 21,
+                    start: 0,
+                    type: 'CallExpression'
+                  },
+                  start: 0,
+                  type: 'ExpressionStatement'
+                }
+              ],
+              end: 21,
+              sourceType: 'script',
+              start: 0,
+              type: 'Program'
+            },
+            returnType: {
+              type: 'JsdocTypeName',
+              value: 'AnotherType'
+            }
+          },
+          optional: false,
+          readonly: false,
+          right: undefined,
+          meta: {
+            quote: undefined
+          }
+        }
+      ]
+    }
+
+    const result = stringify(rootResult, generate)
+    expect(result).to.equal(expected)
+  })
+
   it('should throw with `JsdocTypeComputedMethod` of non-JSDocType and no custom stringifier', () => {
     expect(() => {
       const rootResult: RootResult = {
