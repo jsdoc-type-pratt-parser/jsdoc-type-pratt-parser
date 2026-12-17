@@ -508,6 +508,102 @@ describe('typescript computed method tests', () => {
     })
   })
 
+  describe('optional computed method object with namespaced property and type parameters', () => {
+    testFixture({
+      input: '{[SomeObject.someType()]?<T>(a: T): AnotherType;}',
+      espree: true,
+      stringified: '{[SomeObject.someType()]?<T>(a: T): AnotherType}',
+      expected: {
+        type: 'JsdocTypeObject',
+        meta: {
+          separator: 'semicolon'
+        },
+        elements: [
+          {
+            type: 'JsdocTypeObjectField',
+            key: {
+              type: 'JsdocTypeComputedMethod',
+              optional: true,
+              typeParameters: [
+                {
+                  name: {
+                    type: 'JsdocTypeName',
+                    value: 'T'
+                  },
+                  type: 'JsdocTypeTypeParameter'
+                }
+              ],
+              parameters: [
+                {
+                  key: 'a',
+                  optional: false,
+                  right: {
+                    type: 'JsdocTypeName',
+                    value: 'T'
+                  },
+                  type: 'JsdocTypeKeyValue',
+                  variadic: false
+                }
+              ],
+              value: {
+                body: [
+                  {
+                    end: 21,
+                    expression: {
+                      arguments: [],
+                      callee: {
+                        computed: false,
+                        end: 19,
+                        object: {
+                          // @ts-expect-error Not the same `Identifier`
+                          end: 10,
+                          name: 'SomeObject',
+                          start: 0,
+                          type: 'Identifier'
+                        },
+                        property: {
+                          // @ts-expect-error Not the same `Identifier`
+                          end: 19,
+                          name: 'someType',
+                          start: 11,
+                          type: 'Identifier'
+                        },
+                        start: 0,
+                        type: 'MemberExpression'
+                      },
+                      end: 21,
+                      start: 0,
+                      type: 'CallExpression'
+                    },
+                    start: 0,
+                    type: 'ExpressionStatement'
+                  }
+                ],
+                end: 21,
+                sourceType: 'script',
+                start: 0,
+                type: 'Program'
+              },
+              returnType: {
+                type: 'JsdocTypeName',
+                value: 'AnotherType'
+              }
+            },
+            optional: false,
+            readonly: false,
+            right: undefined,
+            meta: {
+              quote: undefined
+            }
+          }
+        ]
+      },
+      modes: [
+        'typescript'
+      ]
+    })
+  })
+
   describe('no readonly computed method object', () => {
     testFixture({
       input: '{readonly [someType](): string;}',
