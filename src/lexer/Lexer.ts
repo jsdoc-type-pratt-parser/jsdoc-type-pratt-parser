@@ -42,6 +42,8 @@ export class Lexer {
         const token = {
           ...partial,
           startOfLine,
+          // Always present, so that all tokens have the same shape
+          indent: startOfLine ? initialLines.at(-1) : undefined,
           reduced: trimmed + partial.text.length,
           line: initialLines.length + currentLines.length - 2,
           column: currentLines.length === 1

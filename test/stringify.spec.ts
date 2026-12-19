@@ -1,7 +1,7 @@
 import { expect } from 'chai'
 
-import { stringifyRules, stringify } from '../src/index.js'
-import type { RootResult, ObjectResult, FunctionResult, GenericResult, ParenthesisResult } from '../src/result/RootResult.js'
+import { stringifyRules, stringify, parse } from '../src/index.js'
+import type { RootResult, ObjectResult, FunctionResult, GenericResult, ParenthesisResult, TupleResult } from '../src/result/RootResult.js'
 import type { KeyValueResult } from '../src/result/NonRootResult.js'
 import { generate } from '@es-joy/escodegen'
 
@@ -1672,5 +1672,105 @@ describe('`stringifyRules`', () => {
 
       stringify(rootResult)
     }).to.throw('')
+  })
+
+  describe('multiline tuples and nested indents', () => {
+    const roundTrips = [
+      ['a tuple of tuples with a trailing comma', '[\n  [A, B],\n  [C, D],\n]'],
+      ['nested multiline tuples', '[\n  [\n    A,\n    B\n  ],\n  C\n]'],
+      ['three levels of multiline tuples', '[\n  [\n    [\n      A,\n      B\n    ],\n    C\n  ],\n  D\n]'],
+      ['a multiline labeled tuple', '[\n  x: number,\n  y: number,\n]'],
+      ['a multiline tuple in a multiline object', '{\n  a: [\n    X,\n    Y\n  ],\n  b: string\n}'],
+      ['a multiline object in a multiline tuple', '[\n  {\n    a: string,\n    b: number\n  },\n  C\n]'],
+      ['a multiline object in a multiline object', '{\n  a: {\n    b: string,\n    c: number\n  },\n  d: string\n}'],
+      ['a multiline tuple in a generic', 'Array<[\n  A,\n  B\n]>'],
+      ['a multiline tuple in a union', '[\n  A,\n  B\n] | undefined'],
+      ['an indent of four spaces at each level', '[\n    [\n        A,\n        B\n    ],\n    C\n]'],
+      ['an indent of a tab', '[\n\tA,\n\tB\n]'],
+      ['elements without an indent', '[\nA,\nB\n]']
+    ]
+    for (const [name, input] of roundTrips) {
+      it(`should keep ${name}`, () => {
+        expect(stringify(parse(input, 'typescript'))).to.equal(input)
+      })
+    }
+
+    const normalized = [
+      ['only a later element is on a line of its own', '[A,\n  B]', '[\n  A,\n  B\n]'],
+      ['only the closing bracket is on a line of its own', '[A, B\n]', '[\n  A,\n  B\n]'],
+      ['only the first element is on a line of its own', '[\n  A, B]', '[\n  A,\n  B\n]'],
+      ['the closing bracket is indented more than the elements', '[\n A,\n B\n    ]', '[\n A,\n B\n]']
+    ]
+    for (const [name, input, expected] of normalized) {
+      it(`should put each element on a line of its own when ${name}`, () => {
+        expect(stringify(parse(input, 'typescript'))).to.equal(expected)
+      })
+    }
+
+    it('should not indent a multiline tuple in an object that has its single field on the line of its brackets', () => {
+      const once = stringify(parse('{\n  a: [\n    A,\n    B\n  ]\n}', 'typescript'))
+      expect(once).to.equal('{a: [\n  A,\n  B\n]}')
+      expect(stringify(parse(once, 'typescript'))).to.equal(once)
+    })
+
+    it('should not treat a multiline list of function parameters as a multiline tuple', () => {
+      expect(stringify(parse('[(a: A,\n  b: B) => C]', 'typescript'))).to.equal('[(a: A, b: B) => C]')
+    })
+
+    it('should transform a multiline tuple without an indent', () => {
+      const rootResult: TupleResult = {
+        type: 'JsdocTypeTuple',
+        meta: {
+          elementSpacing: ' ',
+          separator: 'comma-and-linebreak'
+        },
+        elements: [
+          { type: 'JsdocTypeName', value: 'A' },
+          { type: 'JsdocTypeName', value: 'B' }
+        ]
+      }
+      expect(stringify(rootResult)).to.equal('[\nA,\nB\n]')
+    })
+
+    it('should transform an empty tuple marked as multiline', () => {
+      const rootResult: TupleResult = {
+        type: 'JsdocTypeTuple',
+        meta: {
+          elementSpacing: ' ',
+          separator: 'comma-and-linebreak',
+          elementIndent: '  '
+        },
+        elements: []
+      }
+      expect(stringify(rootResult)).to.equal('[]')
+    })
+
+    it('should transform a multiline object without an indent', () => {
+      const rootResult: ObjectResult = {
+        type: 'JsdocTypeObject',
+        meta: {
+          separator: 'linebreak'
+        },
+        elements: [
+          {
+            type: 'JsdocTypeObjectField',
+            key: 'a',
+            optional: false,
+            readonly: false,
+            right: { type: 'JsdocTypeName', value: 'string' },
+            meta: { quote: undefined }
+          },
+          {
+            type: 'JsdocTypeObjectField',
+            key: 'b',
+            optional: false,
+            readonly: false,
+            right: { type: 'JsdocTypeName', value: 'number' },
+            meta: { quote: undefined }
+          }
+        ]
+      }
+      expect(stringify(rootResult)).to.equal('{\na: string\nb: number\n}')
+    })
   })
 })

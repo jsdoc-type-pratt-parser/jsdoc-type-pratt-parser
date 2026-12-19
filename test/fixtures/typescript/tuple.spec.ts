@@ -663,6 +663,61 @@ describe('typescript tuple tests', () => {
     })
   })
 
+  describe('Multiline tuple with a trailing comma', () => {
+    testFixture({
+      input: '[\n  a,\n  b,\n]',
+      expected: {
+        type: 'JsdocTypeTuple',
+        meta: {
+          elementSpacing: ' ',
+          separator: 'comma-and-linebreak',
+          elementIndent: '  ',
+          trailingPunctuation: true
+        },
+        elements: [
+          {
+            type: 'JsdocTypeName',
+            value: 'a'
+          },
+          {
+            type: 'JsdocTypeName',
+            value: 'b'
+          }
+        ]
+      },
+      modes: [
+        'typescript'
+      ]
+    })
+  })
+
+  describe('Multiline tuple without a trailing comma', () => {
+    testFixture({
+      input: '[\n  a,\n  b\n]',
+      expected: {
+        type: 'JsdocTypeTuple',
+        meta: {
+          elementSpacing: ' ',
+          separator: 'comma-and-linebreak',
+          elementIndent: '  '
+        },
+        elements: [
+          {
+            type: 'JsdocTypeName',
+            value: 'a'
+          },
+          {
+            type: 'JsdocTypeName',
+            value: 'b'
+          }
+        ]
+      },
+      modes: [
+        'typescript'
+      ]
+    })
+  })
+
   describe('mixed labeled tuples', () => {
     testFixture({
       input: '[a: string, b]',

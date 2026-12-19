@@ -18,6 +18,15 @@ export function quote (value: string, quote: 'single' | 'double' | undefined): s
   }
 }
 
+/**
+ * Indents the lines of a nested type (all but its first line, which follows
+ * what its container has already put on the line), so that the indents of
+ * nested multiline tuples and objects add up.
+ */
+function indentLines (text: string, indent: string): string {
+  return text.replaceAll('\n', `\n${indent}`)
+}
+
 export function stringifyRules ({
   computedPropertyStringifier
 }: {
@@ -66,7 +75,17 @@ export function stringifyRules ({
 
     JsdocTypeUniqueSymbol: () => 'unique symbol',
 
-    JsdocTypeTuple: (result, transform) => `[${(result.elements as NonRootResult[]).map(transform).join(`,${result.meta?.elementSpacing ?? ' '}`)}]`,
+    JsdocTypeTuple: (result, transform) => {
+      const elements = (result.elements as NonRootResult[]).map(transform)
+      if (result.meta?.separator !== 'comma-and-linebreak' || elements.length === 0) {
+        return `[${elements.join(`,${result.meta?.elementSpacing ?? ' '}`)}]`
+      }
+
+      const indent = result.meta.elementIndent ?? ''
+      return `[\n${indent}${
+        elements.map((element) => indentLines(element, indent)).join(`,\n${indent}`)
+      }${result.meta.trailingPunctuation === true ? ',' : ''}\n]`
+    },
 
     JsdocTypeVariadic: (result, transform) => result.meta.position === undefined
       ? '...'
@@ -183,10 +202,17 @@ export function stringifyRules ({
 
       const bracketSpacing = result.meta.bracketSpacing ?? '';
 
+      // A single field stays on the line of the brackets (unless it is to
+      //   get a separator)
+      const multiline = lbType && (separatorForSingleObjectField || result.elements.length > 1)
+
       return `{${
       /* c8 ignore next -- Guard */
-      (lbType && (separatorForSingleObjectField || result.elements.length > 1) ? `\n${result.meta.propertyIndent ?? ''}` : bracketSpacing) +
-      result.elements.map(transform).join(
+      (multiline ? `\n${result.meta.propertyIndent ?? ''}` : bracketSpacing) +
+      result.elements.map((element) => {
+        const stringified = transform(element)
+        return multiline ? indentLines(stringified, result.meta.propertyIndent ?? '') : stringified
+      }).join(
         (result.meta.separator === 'comma' ? ', ' : lbType
           ? lbEnding +
             /* c8 ignore next -- Guard */
