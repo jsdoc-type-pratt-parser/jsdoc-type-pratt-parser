@@ -53,6 +53,10 @@ export interface Token {
   line?: number
   column?: number
   startOfLine: boolean
+  /**
+   * The whitespace before the token on its line, when it starts a line
+   */
+  indent?: string
 }
 
 export const baseNameTokens: TokenType[] = [
