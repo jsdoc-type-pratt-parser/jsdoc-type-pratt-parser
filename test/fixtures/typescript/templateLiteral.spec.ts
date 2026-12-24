@@ -123,4 +123,26 @@ describe('typescript template literals', () => {
       modes: [],
     })
   })
+
+  describe('should fail with an empty interpolation', () => {
+    testFixture({
+      input: '`a${}b`',
+      modes: [],
+    })
+  })
+
+  describe('should fail with an interpolation having no type', () => {
+    testFixture({
+      // eslint-disable-next-line no-template-curly-in-string -- Template literal
+      input: '`${|}`',
+      modes: [],
+    })
+  })
+
+  describe('should fail with an interpolation cut off at its start', () => {
+    testFixture({
+      input: '`${`',
+      modes: [],
+    })
+  })
 })

@@ -50,6 +50,11 @@ export const templateLiteralParslet = composeParslet({
             interpolationType = templateParser.parseType(Precedence.ALL)
             break
           } catch (err) {
+            // Nothing left to try, e.g., for `${}`
+            if (snipped === '') {
+              throw err
+            }
+
             remnant = snipped.slice(-1) + remnant
             snipped = snipped.slice(0, -1)
           }
