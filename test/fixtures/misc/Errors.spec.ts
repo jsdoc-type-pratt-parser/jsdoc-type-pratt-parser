@@ -198,6 +198,23 @@ describe('Error tests', () => {
     })
   })
 
+  describe('should err with a template literal interpolation which holds no type', () => {
+    for (const input of [
+      '`${}`',
+      // eslint-disable-next-line no-template-curly-in-string -- Template literal
+      '`a${+}b`',
+      // eslint-disable-next-line no-template-curly-in-string -- Template literal
+      '`a${`b`}c`'
+    ]) {
+      testFixture({
+        input,
+        errors: {
+          typescript: "No parslet found for token: 'EOF'"
+        }
+      })
+    }
+  })
+
   describe('should err with bad ', () => {
     testFixture({
       input: '<abc<def>>',
