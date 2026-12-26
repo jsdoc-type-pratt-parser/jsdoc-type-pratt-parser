@@ -32,3 +32,29 @@ jobs:
     - run: pnpm install --frozen-lockfile
     - run: pnpm run build --if-present
     - run: pnpm test
+
+  # The oldest versions of `engines`; the build tool needs newer ones
+  test-oldest-node:
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20.19.0, 22.13.0, 24.0.0]
+
+    steps:
+    - uses: actions/checkout@v6
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 10
+    - name: Use Node.js 24.15.0 for the installation
+      uses: actions/setup-node@v6
+      with:
+        node-version: 24.15.0
+    - run: pnpm install --frozen-lockfile
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v6
+      with:
+        node-version: ${{ matrix.node-version }}
+    - run: pnpm run test:spec
