@@ -663,6 +663,65 @@ describe('typescript tuple tests', () => {
     })
   })
 
+  describe('labeled tuple ending with an unknown type', () => {
+    testFixture({
+      input: '[a: string, b: ?]',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeTuple',
+        elements: [
+          {
+            type: 'JsdocTypeKeyValue',
+            key: 'a',
+            optional: false,
+            variadic: false,
+            right: {
+              type: 'JsdocTypeName',
+              value: 'string'
+            }
+          },
+          {
+            type: 'JsdocTypeKeyValue',
+            key: 'b',
+            optional: false,
+            variadic: false,
+            right: {
+              type: 'JsdocTypeUnknown'
+            }
+          }
+        ]
+      }
+    })
+  })
+
+  describe('tuple ending with a union with an unknown type', () => {
+    testFixture({
+      input: '[string, number | ?]',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeTuple',
+        elements: [
+          {
+            type: 'JsdocTypeName',
+            value: 'string'
+          },
+          {
+            type: 'JsdocTypeUnion',
+            elements: [
+              {
+                type: 'JsdocTypeName',
+                value: 'number'
+              },
+              {
+                type: 'JsdocTypeUnknown'
+              }
+            ]
+          }
+        ]
+      }
+    })
+  })
+
   describe('mixed labeled tuples', () => {
     testFixture({
       input: '[a: string, b]',

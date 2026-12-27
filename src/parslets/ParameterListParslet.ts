@@ -1,7 +1,6 @@
 import { composeParslet, type ParsletFunction } from './Parslet.js'
 import { Precedence } from '../Precedence.js'
 import { assertPlainKeyValueOrRootResult } from '../assertTypes.js'
-import { NoParsletFoundError } from '../errors.js'
 import type { KeyValueResult } from '../index.js'
 import type { RootResult } from '../result/RootResult.js'
 
@@ -18,16 +17,12 @@ export function createParameterListParslet ({ allowTrailingComma }: {
       ]
       parser.consume(',')
       do {
-        try {
-          const next = parser.parseIntermediateType(Precedence.PARAMETER_LIST)
-          elements.push(assertPlainKeyValueOrRootResult(next))
-        } catch (e) {
-          if (allowTrailingComma && e instanceof NoParsletFoundError) {
-            break
-          } else {
-            throw e
-          }
+        const { type } = parser.lexer.current
+        if (allowTrailingComma && (type === ')' || type === ']')) {
+          break
         }
+        const next = parser.parseIntermediateType(Precedence.PARAMETER_LIST)
+        elements.push(assertPlainKeyValueOrRootResult(next))
       } while (parser.consume(','))
 
       if (elements.length > 0 && elements.slice(0, -1).some(e => e.type === 'JsdocTypeVariadic')) {
