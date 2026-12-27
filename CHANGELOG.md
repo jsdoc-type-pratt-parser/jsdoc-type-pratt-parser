@@ -1,3 +1,10 @@
+## [9.5.2](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/compare/v9.5.1...v9.5.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* support Node.js 20.19, 22.13 and 24.0 ([cd4ff43](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/commit/cd4ff439630d3ddc39df73bba9d9e2506c32151d))
+
 ## [9.5.1](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/compare/v9.5.0...v9.5.1) (2026-12-06)
 
 
