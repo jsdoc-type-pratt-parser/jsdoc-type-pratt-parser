@@ -56,7 +56,7 @@ describe('Error tests', () => {
       errors: {
         jsdoc: "No parslet found for token: '[' with value '['",
         closure: "No parslet found for token: '[' with value '['",
-        typescript: 'Question mark in tuple not allowed'
+        typescript: "No parslet found for token: ']' with value ']'"
       }
     })
   })

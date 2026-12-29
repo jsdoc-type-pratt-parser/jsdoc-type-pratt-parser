@@ -665,76 +665,30 @@ describe('typescript tuple tests', () => {
     })
   })
 
-  describe('labeled tuple ending with an unknown type', () => {
-    testFixture({
-      input: '[a: string, b: ?]',
-      modes: ['typescript'],
-      expected: {
-        type: 'JsdocTypeTuple',
-        elements: [
-          {
-            type: 'JsdocTypeKeyValue',
-            key: 'a',
-            optional: false,
-            variadic: false,
-            right: {
-              type: 'JsdocTypeName',
-              value: 'string'
-            }
-          },
-          {
-            type: 'JsdocTypeKeyValue',
-            key: 'b',
-            optional: false,
-            variadic: false,
-            right: {
-              type: 'JsdocTypeUnknown'
-            }
-          }
-        ]
-      }
-    })
-  })
-
-  describe('tuple ending with a union with an unknown type', () => {
-    testFixture({
-      input: '[string, number | ?]',
-      modes: ['typescript'],
-      expected: {
-        type: 'JsdocTypeTuple',
-        elements: [
-          {
-            type: 'JsdocTypeName',
-            value: 'string'
-          },
-          {
-            type: 'JsdocTypeUnion',
-            elements: [
-              {
-                type: 'JsdocTypeName',
-                value: 'number'
-              },
-              {
-                type: 'JsdocTypeUnknown'
-              }
-            ]
-          }
-        ]
-      }
-    })
-  })
-
-  describe('trailing commas and unknown types before `]`', () => {
+  describe('trailing commas', () => {
     for (const [input, expected] of [
       ['[a, ]', '[a]'],
       ['[a: string, ]', '[a: string]'],
       ['[a,\n]', '[a]'],
-      ['(a: string, ) => void', '(a: string) => void'],
-      ['Foo[?]', 'Foo[?]'],
-      ['Foo[a | ?]', 'Foo[a | ?]']
+      ['(a: string, ) => void', '(a: string) => void']
     ]) {
       it(`parses ${JSON.stringify(input)}`, () => {
         expect(stringify(parse(input, 'typescript'))).to.equal(expected)
+      })
+    }
+  })
+
+  // TypeScript accepts an unknown type before `,` and `)`, but not before `]`
+  describe('unknown types before `]`', () => {
+    for (const input of ['[?]', '[a: ?]', '[string, ?]', '[a: string, b: ?]', '[string, number | ?]', 'Foo[?]', 'Foo[a | ?]']) {
+      it(`throws for ${JSON.stringify(input)}`, () => {
+        expect(() => parse(input, 'typescript')).to.throw("No parslet found for token: ']' with value ']'")
+      })
+    }
+
+    for (const input of ['[a: ?, b: string]', '(a: string, b: ?) => void']) {
+      it(`still parses ${JSON.stringify(input)}`, () => {
+        expect(stringify(parse(input, 'typescript'))).to.equal(input)
       })
     }
   })
