@@ -1,4 +1,6 @@
+import { expect } from 'chai'
 import { testFixture } from '../Fixture.js'
+import { parse, stringify } from '../../../src/index.js'
 
 describe('typescript tuple tests', () => {
   describe('Empty tuple', () => {
@@ -661,6 +663,34 @@ describe('typescript tuple tests', () => {
         ]
       }
     })
+  })
+
+  describe('trailing commas', () => {
+    for (const [input, expected] of [
+      ['[a, ]', '[a]'],
+      ['[a: string, ]', '[a: string]'],
+      ['[a,\n]', '[a]'],
+      ['(a: string, ) => void', '(a: string) => void']
+    ]) {
+      it(`parses ${JSON.stringify(input)}`, () => {
+        expect(stringify(parse(input, 'typescript'))).to.equal(expected)
+      })
+    }
+  })
+
+  // TypeScript accepts an unknown type before `,` and `)`, but not before `]`
+  describe('unknown types before `]`', () => {
+    for (const input of ['[?]', '[a: ?]', '[string, ?]', '[a: string, b: ?]', '[string, number | ?]', 'Foo[?]', 'Foo[a | ?]']) {
+      it(`throws for ${JSON.stringify(input)}`, () => {
+        expect(() => parse(input, 'typescript')).to.throw("No parslet found for token: ']' with value ']'")
+      })
+    }
+
+    for (const input of ['[a: ?, b: string]', '(a: string, b: ?) => void']) {
+      it(`still parses ${JSON.stringify(input)}`, () => {
+        expect(stringify(parse(input, 'typescript'))).to.equal(input)
+      })
+    }
   })
 
   describe('mixed labeled tuples', () => {

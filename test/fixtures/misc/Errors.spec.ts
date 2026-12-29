@@ -31,6 +31,34 @@ describe('Error tests', () => {
       input: '...b, ...\\',
       error: 'Unexpected Token \\'
     })
+
+    testFixture({
+      input: 'function(string, number |)',
+      error: "No parslet found for token: ')' with value ')'"
+    })
+
+    testFixture({
+      input: '(a: string, b: number |) => void',
+      error: "No parslet found for token: ')' with value ')'"
+    })
+
+    testFixture({
+      input: '[string, Array<]',
+      errors: {
+        jsdoc: "No parslet found for token: '[' with value '['",
+        closure: "No parslet found for token: '[' with value '['",
+        typescript: "No parslet found for token: ']' with value ']'"
+      }
+    })
+
+    testFixture({
+      input: '[string, ?]',
+      errors: {
+        jsdoc: "No parslet found for token: '[' with value '['",
+        closure: "No parslet found for token: '[' with value '['",
+        typescript: "No parslet found for token: ']' with value ']'"
+      }
+    })
   })
 
   describe('should err with bad imports', () => {
