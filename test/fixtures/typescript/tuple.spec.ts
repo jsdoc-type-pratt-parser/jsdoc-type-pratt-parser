@@ -1,4 +1,6 @@
+import { expect } from 'chai'
 import { testFixture } from '../Fixture.js'
+import { parse, stringify } from '../../../src/index.js'
 
 describe('typescript tuple tests', () => {
   describe('Empty tuple', () => {
@@ -720,6 +722,21 @@ describe('typescript tuple tests', () => {
         ]
       }
     })
+  })
+
+  describe('trailing commas and unknown types before `]`', () => {
+    for (const [input, expected] of [
+      ['[a, ]', '[a]'],
+      ['[a: string, ]', '[a: string]'],
+      ['[a,\n]', '[a]'],
+      ['(a: string, ) => void', '(a: string) => void'],
+      ['Foo[?]', 'Foo[?]'],
+      ['Foo[a | ?]', 'Foo[a | ?]']
+    ]) {
+      it(`parses ${JSON.stringify(input)}`, () => {
+        expect(stringify(parse(input, 'typescript'))).to.equal(expected)
+      })
+    }
   })
 
   describe('mixed labeled tuples', () => {
