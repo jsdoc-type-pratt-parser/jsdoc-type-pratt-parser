@@ -385,4 +385,45 @@ describe('typescript conditional', () => {
       }
     })
   })
+
+  describe('should support a constraint on `infer`', () => {
+    testFixture({
+      input: 'A extends [infer B extends string] ? B : C',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeConditional',
+        checksType: { type: 'JsdocTypeName', value: 'A' },
+        extendsType: {
+          type: 'JsdocTypeTuple',
+          elements: [
+            {
+              type: 'JsdocTypeInfer',
+              element: { type: 'JsdocTypeName', value: 'B' },
+              constraint: { type: 'JsdocTypeName', value: 'string' }
+            }
+          ]
+        },
+        trueType: { type: 'JsdocTypeName', value: 'B' },
+        falseType: { type: 'JsdocTypeName', value: 'C' }
+      }
+    })
+  })
+
+  describe('should support a constraint on `infer` as the whole extends type', () => {
+    testFixture({
+      input: 'A extends infer B extends string ? B : C',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeConditional',
+        checksType: { type: 'JsdocTypeName', value: 'A' },
+        extendsType: {
+          type: 'JsdocTypeInfer',
+          element: { type: 'JsdocTypeName', value: 'B' },
+          constraint: { type: 'JsdocTypeName', value: 'string' }
+        },
+        trueType: { type: 'JsdocTypeName', value: 'B' },
+        falseType: { type: 'JsdocTypeName', value: 'C' }
+      }
+    })
+  })
 })

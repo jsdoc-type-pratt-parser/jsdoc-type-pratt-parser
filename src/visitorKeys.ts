@@ -16,7 +16,7 @@ export const visitorKeys: VisitorKeys = {
   JsdocTypeKeyValue: ['right'],
   JsdocTypeMappedType: ['right'],
   JsdocTypeName: [],
-  JsdocTypeInfer: ['element'],
+  JsdocTypeInfer: ['element', 'constraint'],
   JsdocTypeUniqueSymbol: [],
   JsdocTypeNamePath: ['left', 'right'],
   JsdocTypeNotNullable: ['element'],
