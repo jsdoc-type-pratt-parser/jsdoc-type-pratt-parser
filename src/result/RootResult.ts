@@ -317,6 +317,19 @@ export interface TupleResult extends BaseNode {
   elements: RootResult[] | KeyValueResult[],
   meta?: {
     elementSpacing: string
+    /**
+     * `'comma-and-linebreak'` when each element is on a line of its own
+     */
+    separator?: 'comma' | 'comma-and-linebreak'
+    /**
+     * Whether there is a comma after the last element
+     */
+    trailingPunctuation?: boolean
+    /**
+     * The indent of each element when on a line of its own (relative to
+     * the line that the tuple starts on)
+     */
+    elementIndent?: string
   }
 }
 

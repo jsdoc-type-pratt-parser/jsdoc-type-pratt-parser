@@ -41,7 +41,8 @@ describe('Parser', () => {
       line: 0,
       type: 'EOF',
       text: '',
-      startOfLine: false
+      startOfLine: false,
+      indent: undefined
     })
   })
 
@@ -66,6 +67,7 @@ describe('Parser', () => {
       column: 1,
       line: 0,
       startOfLine: false,
+      indent: undefined,
       type: ']',
       text: ']'
     })

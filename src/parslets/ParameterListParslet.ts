@@ -17,7 +17,11 @@ export function createParameterListParslet ({ allowTrailingComma }: {
         assertPlainKeyValueOrRootResult(left)
       ]
       parser.consume(',')
+      let indent: string | undefined
       do {
+        if (parser.lexer.current.startOfLine) {
+          indent ??= parser.lexer.current.indent
+        }
         try {
           const next = parser.parseIntermediateType(Precedence.PARAMETER_LIST)
           elements.push(assertPlainKeyValueOrRootResult(next))
@@ -36,7 +40,8 @@ export function createParameterListParslet ({ allowTrailingComma }: {
 
       return {
         type: 'JsdocTypeParameterList',
-        elements
+        elements,
+        ...(indent !== undefined ? { meta: { indent } } : {})
       }
     }
   })
