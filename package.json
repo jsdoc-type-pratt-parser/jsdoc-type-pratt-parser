@@ -1,6 +1,6 @@
 {
   "name": "jsdoc-type-pratt-parser",
-  "version": "9.5.3",
+  "version": "9.5.4",
   "description": "",
   "type": "module",
   "types": "./dist/index.d.mts",

@@ -1,3 +1,10 @@
+## [9.5.4](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/compare/v9.5.3...v9.5.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **template literals:** don't loop forever on an interpolation which can't be parsed ([aeeaeaa](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/commit/aeeaeaa966efda23f46b8e1ba0e5002fbfd5636f))
+
 ## [9.5.3](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/compare/v9.5.2...v9.5.3) (2026-12-29)
 
 
