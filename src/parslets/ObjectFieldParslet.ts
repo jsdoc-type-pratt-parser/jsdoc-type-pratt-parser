@@ -28,7 +28,7 @@ export function createObjectFieldParslet ({ allowSquaredProperties, allowKeyType
       }
 
       if (left.type === 'JsdocTypeBigInt') {
-        throw new UnexpectedTypeError(left)
+        throw new UnexpectedTypeError(left, 'Expected an object key, such as a name, a number, or a quoted string.')
       }
 
       /* c8 ignore next 2 -- Always has base parser? */
@@ -42,7 +42,7 @@ export function createObjectFieldParslet ({ allowSquaredProperties, allowKeyType
       ) {
         /* c8 ignore next 3 -- Guard */
         if (isSquaredProperty(left) && !allowSquaredProperties) {
-          throw new UnexpectedTypeError(left)
+          throw new UnexpectedTypeError(left, 'Use a name, a number, or a quoted string instead of a square-bracket property.')
         }
 
         parentParser.consume(':')
@@ -68,7 +68,9 @@ export function createObjectFieldParslet ({ allowSquaredProperties, allowKeyType
         }
       } else {
         if (!allowKeyTypes) {
-          throw new UnexpectedTypeError(left)
+          throw new UnexpectedTypeError(left, allowSquaredProperties
+            ? 'Expected a name, a number, a quoted string, an index signature, or a mapped type as the object key.'
+            : 'Expected a name, a number, or a quoted string as the object key.')
         }
 
         parentParser.consume(':')

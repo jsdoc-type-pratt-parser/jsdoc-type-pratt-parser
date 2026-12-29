@@ -13,7 +13,7 @@ export function getParameters (value: IntermediateResult): Array<RootResult | Ke
   } else if (value.type === 'JsdocTypeParenthesis') {
     parameters = [value.element]
   } else {
-    throw new UnexpectedTypeError(value)
+    throw new UnexpectedTypeError(value, 'Expected a parameter list or a parenthesized parameter.')
   }
 
   return parameters.map(p => assertPlainKeyValueOrRootResult(p))

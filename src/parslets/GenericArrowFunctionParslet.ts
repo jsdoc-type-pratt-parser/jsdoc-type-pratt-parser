@@ -1,6 +1,6 @@
 import { composeParslet } from './Parslet.js'
 import { Precedence } from '../Precedence.js'
-import { UnexpectedTypeError } from '../errors.js'
+import { UnexpectedTypeError, expectedTypeParameterName } from '../errors.js'
 import type { FunctionResult } from '../result/RootResult.js'
 import type { TypeParameterResult } from '../result/NonRootResult.js'
 
@@ -19,7 +19,7 @@ export const genericArrowFunctionParslet = composeParslet({
         defaultValue = parser.parseType(Precedence.SYMBOL)
       }
       if (name.type !== 'JsdocTypeName') {
-        throw new UnexpectedTypeError(name)
+        throw new UnexpectedTypeError(name, expectedTypeParameterName)
       }
       let constraint = undefined
       if (parser.consume('extends')) {

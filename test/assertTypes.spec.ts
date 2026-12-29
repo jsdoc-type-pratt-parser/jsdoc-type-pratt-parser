@@ -1,8 +1,14 @@
 import { expect } from 'chai'
-import { assertRootResult, assertNumberOrVariadicNameResult, assertPlainKeyValueResult } from '../src/assertTypes.js'
+import { assertRootResult, assertPlainKeyValueOrRootResult, assertNumberOrVariadicNameResult, assertPlainKeyValueResult } from '../src/assertTypes.js'
 import type { NonRootResult } from '../src/index.js'
 
 describe('assertTypes', () => {
+  it('reports both allowed alternatives for a parameter that may also be a standalone type', () => {
+    expect(() => assertPlainKeyValueOrRootResult({
+      type: 'JsdocTypeProperty', value: 'x', meta: { quote: undefined }
+    })).to.throw("Unexpected type: 'JsdocTypeProperty'. Message: Expected a key-value pair or a standalone type expression.")
+  })
+
   it('should see `assertRootResult` throw with an undefined result', () => {
     expect(() => {
       assertRootResult(undefined)
@@ -65,7 +71,7 @@ describe('assertTypes', () => {
           squareBrackets: false
         }
       })
-    }).to.throw("Unexpected type: 'JsdocTypeVariadic'.")
+    }).to.throw("Unexpected type: 'JsdocTypeVariadic'. Message: Expected a variadic with a name as its element.")
   })
 
   it('should see `assertNumberOrVariadicNameResult` throw with empty variadic', () => {
@@ -77,7 +83,7 @@ describe('assertTypes', () => {
           squareBrackets: false
         }
       })
-    }).to.throw("Unexpected type: 'JsdocTypeVariadic'.")
+    }).to.throw("Unexpected type: 'JsdocTypeVariadic'. Message: Expected a variadic with a name as its element.")
   })
 
   it('should see `assertNumberOrVariadicNameResult` throw with other non-numeric, non-name types', () => {
@@ -85,7 +91,7 @@ describe('assertTypes', () => {
       assertNumberOrVariadicNameResult({
         type: 'JsdocTypeNull'
       })
-    }).to.throw("Unexpected type: 'JsdocTypeNull'.")
+    }).to.throw("Unexpected type: 'JsdocTypeNull'. Message: Expected a number, a name, or a variadic with a name as its element.")
   })
 
   it('should see `assertNumberOrVariadicNameResult` throw with bigint literals', () => {

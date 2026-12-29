@@ -30,7 +30,9 @@ export function createKeyValueParslet ({ allowOptional, allowVariadic, acceptPar
           parser.consume(':')
           return left
         }
-        throw new UnexpectedTypeError(left)
+        throw new UnexpectedTypeError(left, acceptParameterList !== undefined
+          ? 'Expected a name or a parameter list before the colon.'
+          : 'Expected a name before the colon.')
       }
 
       parser.consume(':')

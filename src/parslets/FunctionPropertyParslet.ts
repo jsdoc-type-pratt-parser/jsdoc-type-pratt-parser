@@ -3,7 +3,7 @@ import type { TypeParameterResult, CallSignatureResult, ConstructorSignatureResu
 import type { NameResult } from '../result/RootResult.js'
 import type { Parser } from '../Parser.js'
 import { Precedence } from '../Precedence.js'
-import { UnexpectedTypeError } from '../errors.js'
+import { UnexpectedTypeError, expectedTypeParameterName } from '../errors.js'
 
 export function parseTypeParameters (
   parser: Parser,
@@ -19,7 +19,7 @@ export function parseTypeParameters (
         defaultValue = parser.parseType(Precedence.SYMBOL)
       }
       if (name.type !== 'JsdocTypeName') {
-        throw new UnexpectedTypeError(name)
+        throw new UnexpectedTypeError(name, expectedTypeParameterName)
       }
       let constraint = undefined
       if (parser.consume('extends')) {
