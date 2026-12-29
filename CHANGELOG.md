@@ -1,3 +1,10 @@
+## [9.5.5](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/compare/v9.5.4...v9.5.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* report expected types in UnexpectedTypeError ([#40](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/issues/40)) ([0ec471c](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/commit/0ec471cfcc0cf4a623bc95d86433fd6fd31b3b6c))
+
 ## [9.5.4](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/compare/v9.5.3...v9.5.4) (2026-12-29)
 
 
