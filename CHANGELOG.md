@@ -1,3 +1,10 @@
+## [9.5.3](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/compare/v9.5.2...v9.5.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **stringify:** keep optional marker and type parameters on computed methods with custom stringifier ([47ab9f7](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/commit/47ab9f78db8b17ecf91f43c8359a53f3cfdbaae2))
+
 ## [9.5.2](https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/compare/v9.5.1...v9.5.2) (2026-12-27)
 
 
