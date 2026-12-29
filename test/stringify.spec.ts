@@ -1533,8 +1533,8 @@ describe('`stringifyRules`', () => {
     expect(result).to.equal(expected)
   })
 
-  it('should stringify a `JsdocTypeComputedMethod` of non-JSDocType with type parameters', () => {
-    const expected = '{[SomeObject.someType()]<T, U> (a: T, b: U): AnotherType}'
+  it('should stringify an optional `JsdocTypeComputedMethod` with an estree key, type parameters and explicit spacing meta', () => {
+    const expected = '{[SomeObject.someType()]?<T, U> (a: T, b: U): AnotherType}'
     const rootResult: ObjectResult = {
       type: 'JsdocTypeObject',
       meta: {
@@ -1545,7 +1545,7 @@ describe('`stringifyRules`', () => {
           type: 'JsdocTypeObjectField',
           key: {
             type: 'JsdocTypeComputedMethod',
-            optional: false,
+            optional: true,
             typeParameters: [
               {
                 type: 'JsdocTypeTypeParameter',
