@@ -62,14 +62,8 @@ export function assertResultIsNotReservedWord <T extends RootResult|Intermediate
   return result
 }
 
-/**
- * Throws an error if the provided result is not a {@link RootResult}
- */
-export function assertRootResult (result?: IntermediateResult): RootResult {
-  if (result === undefined) {
-    throw new Error('Unexpected undefined')
-  }
-  if (
+function isRootResult (result: IntermediateResult): result is RootResult {
+  return !(
     result.type === 'JsdocTypeKeyValue' || result.type === 'JsdocTypeParameterList' ||
     result.type === 'JsdocTypeProperty' || result.type === 'JsdocTypeReadonlyProperty' ||
     result.type === 'JsdocTypeObjectField' || result.type === 'JsdocTypeJsdocObjectField' ||
@@ -78,29 +72,39 @@ export function assertRootResult (result?: IntermediateResult): RootResult {
     result.type === 'JsdocTypeConstructorSignature' || result.type === 'JsdocTypeMethodSignature' ||
     result.type === 'JsdocTypeIndexedAccessIndex' || result.type === 'JsdocTypeComputedProperty' ||
     result.type === 'JsdocTypeComputedMethod'
-  ) {
-    throw new UnexpectedTypeError(result)
+  )
+}
+
+/**
+ * Throws an error if the provided result is not a {@link RootResult}
+ */
+export function assertRootResult (result?: IntermediateResult): RootResult {
+  if (result === undefined) {
+    throw new Error('Unexpected undefined')
+  }
+  if (!isRootResult(result)) {
+    throw new UnexpectedTypeError(result, 'Expected a standalone type expression.')
   }
   return result
 }
 
 export function assertPlainKeyValueOrRootResult (result: IntermediateResult): KeyValueResult | RootResult {
-  if (result.type === 'JsdocTypeKeyValue') {
-    return assertPlainKeyValueResult(result)
+  if (result.type === 'JsdocTypeKeyValue' || isRootResult(result)) {
+    return result
   }
-  return assertRootResult(result)
+  throw new UnexpectedTypeError(result, 'Expected a key-value pair or a standalone type expression.')
 }
 
 export function assertPlainKeyValueOrNameResult (result: IntermediateResult): KeyValueResult | NameResult {
-  if (result.type === 'JsdocTypeName') {
+  if (result.type === 'JsdocTypeName' || result.type === 'JsdocTypeKeyValue') {
     return result
   }
-  return assertPlainKeyValueResult(result)
+  throw new UnexpectedTypeError(result, 'Expected a name or a key-value pair.')
 }
 
 export function assertPlainKeyValueResult (result: IntermediateResult): KeyValueResult {
   if (result.type !== 'JsdocTypeKeyValue') {
-    throw new UnexpectedTypeError(result)
+    throw new UnexpectedTypeError(result, 'Expected a key-value pair.')
   }
   return result
 }
@@ -110,10 +114,10 @@ export function assertNumberOrVariadicNameResult (result: IntermediateResult): N
     if (result.element?.type === 'JsdocTypeName') {
       return result as VariadicResult<NameResult>
     }
-    throw new UnexpectedTypeError(result)
+    throw new UnexpectedTypeError(result, 'Expected a variadic with a name as its element.')
   }
   if (result.type !== 'JsdocTypeNumber' && result.type !== 'JsdocTypeName') {
-    throw new UnexpectedTypeError(result)
+    throw new UnexpectedTypeError(result, 'Expected a number, a name, or a variadic with a name as its element.')
   }
   return result
 }
@@ -127,7 +131,7 @@ export function assertArrayOrTupleResult (result: IntermediateResult): TupleResu
     return result
   }
 
-  throw new UnexpectedTypeError(result)
+  throw new UnexpectedTypeError(result, 'Expected a tuple or an array written with square brackets.')
 }
 
 export function isSquaredProperty (result: IntermediateResult): result is IndexSignatureResult | MappedTypeResult {

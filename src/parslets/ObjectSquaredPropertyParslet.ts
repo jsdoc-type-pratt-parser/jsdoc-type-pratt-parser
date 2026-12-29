@@ -6,7 +6,7 @@ import { createKeyValueParslet } from '../parslets/KeyValueParslet.js'
 import type { RootResult } from '../result/RootResult.js'
 import { getParameters } from './FunctionParslet.js'
 import { Lexer } from '../lexer/Lexer.js'
-import { UnexpectedTypeError } from '../errors.js'
+import { UnexpectedTypeError, expectedTypeParameterName } from '../errors.js'
 
 export const objectSquaredPropertyParslet = composeParslet({
   name: 'objectSquarePropertyParslet',
@@ -173,7 +173,7 @@ export const objectSquaredPropertyParslet = composeParslet({
             defaultValue = parser.parseType(Precedence.SYMBOL)
           }
           if (name.type !== 'JsdocTypeName') {
-            throw new UnexpectedTypeError(name)
+            throw new UnexpectedTypeError(name, expectedTypeParameterName)
           }
           let constraint = undefined
           if (parser.consume('extends')) {

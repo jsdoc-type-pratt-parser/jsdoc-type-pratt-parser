@@ -140,7 +140,9 @@ export function createObjectParslet ({ signatureGrammar, objectFieldGrammar, all
             field.element.readonly = true
             result.elements.push(field.element)
           } else {
-            throw new UnexpectedTypeError(field)
+            throw new UnexpectedTypeError(field, signatureGrammar === undefined
+              ? 'Expected an object field, such as a name or a key-value pair.'
+              : 'Expected an object field or a call, constructor, or method signature.')
           }
           if (parser.lexer.current.startOfLine) {
             separator ??= 'linebreak';

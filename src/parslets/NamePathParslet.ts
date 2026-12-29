@@ -7,6 +7,8 @@ import { UnexpectedTypeError } from '../errors.js'
 import type { PropertyResult, IndexedAccessIndexResult } from '../result/NonRootResult.js'
 import type { Grammar } from '../grammars/Grammar.js'
 
+const expectedPathSegment = 'Expected \'JsdocTypeName\', \'JsdocTypeNumber\', \'JsdocTypeStringValue\' or \'JsdocTypeSpecialNamePath\' with specialType \'event\''
+
 export function createNamePathParslet ({ allowSquareBracketsOnAnyType, allowJsdocNamePaths, pathGrammar }: {
   allowJsdocNamePaths: boolean
   allowSquareBracketsOnAnyType: boolean
@@ -76,7 +78,10 @@ export function createNamePathParslet ({ allowSquareBracketsOnAnyType, allowJsdo
         }
         break
       case 'JsdocTypeBigInt':
-        throw new UnexpectedTypeError(parsed, 'Expecting \'JsdocTypeName\', \'JsdocTypeNumber\', \'JsdocStringValue\' or \'JsdocTypeSpecialNamePath\'')
+        if (brackets && allowSquareBracketsOnAnyType) {
+          throw new UnexpectedTypeError(parsed, 'Use a string or number literal instead of a bigint index.')
+        }
+        throw new UnexpectedTypeError(parsed, expectedPathSegment)
       case 'JsdocTypeStringValue':
         right = {
           type: 'JsdocTypeProperty',
@@ -95,7 +100,7 @@ export function createNamePathParslet ({ allowSquareBracketsOnAnyType, allowJsdo
         break
       default:
         if (!brackets || !allowSquareBracketsOnAnyType) {
-          throw new UnexpectedTypeError(parsed, 'Expecting \'JsdocTypeName\', \'JsdocTypeNumber\', \'JsdocStringValue\' or \'JsdocTypeSpecialNamePath\'')
+          throw new UnexpectedTypeError(parsed, expectedPathSegment)
         }
 
         right = {

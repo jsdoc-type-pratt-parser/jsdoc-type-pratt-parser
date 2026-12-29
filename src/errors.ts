@@ -69,3 +69,8 @@ export class UnexpectedTypeError extends Error {
 //     return this.token
 //   }
 // }
+
+/**
+ * Shared expected-type message for rejected type parameter names
+ */
+export const expectedTypeParameterName = 'Expected a type parameter name.'
