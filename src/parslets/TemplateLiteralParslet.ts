@@ -52,7 +52,7 @@ export const templateLiteralParslet = composeParslet({
           } catch (err) {
             // Nothing is left to try without
             if (snipped === '') {
-              throw err
+              throw new Error('Invalid template literal interpolation', { cause: err })
             }
             remnant = snipped.slice(-1) + remnant
             snipped = snipped.slice(0, -1)

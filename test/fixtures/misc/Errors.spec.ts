@@ -209,7 +209,7 @@ describe('Error tests', () => {
       testFixture({
         input,
         errors: {
-          typescript: "No parslet found for token: 'EOF'"
+          typescript: 'Invalid template literal interpolation'
         }
       })
     }
