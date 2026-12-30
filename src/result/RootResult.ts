@@ -134,6 +134,7 @@ export interface NameResult extends BaseNode {
 export interface InferResult extends BaseNode {
   type: 'JsdocTypeInfer'
   element: NameResult
+  constraint?: RootResult
 }
 
 /**

@@ -16,7 +16,7 @@ import type {
   SymbolResult,
   RootResult,
   VariadicResult,
-  NumberResult
+  NumberResult, InferResult
 } from '../result/RootResult.js'
 
 export function identityTransformRules (): TransformRules<NonRootResult> {
@@ -152,10 +152,16 @@ export function identityTransformRules (): TransformRules<NonRootResult> {
 
     JsdocTypeName: result => result,
 
-    JsdocTypeInfer: (result, transform) => ({
-      type: 'JsdocTypeInfer',
-      element: transform(result.element) as NameResult
-    }),
+    JsdocTypeInfer: (result, transform) => {
+      const transformed: InferResult = {
+        type: 'JsdocTypeInfer',
+        element: transform(result.element) as NameResult
+      }
+      if (result.constraint !== undefined) {
+        transformed.constraint = transform(result.constraint) as RootResult
+      }
+      return transformed
+    },
 
     JsdocTypeUniqueSymbol: result => result,
 

@@ -62,7 +62,9 @@ export function stringifyRules ({
 
     JsdocTypeName: result => result.value,
 
-    JsdocTypeInfer: (result, transform) => `infer ${transform(result.element)}`,
+    JsdocTypeInfer: (result, transform) => `infer ${transform(result.element)}${
+      result.constraint === undefined ? '' : ` extends ${transform(result.constraint)}`
+    }`,
 
     JsdocTypeUniqueSymbol: () => 'unique symbol',
 
