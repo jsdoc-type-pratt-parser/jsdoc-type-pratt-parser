@@ -1,36 +1,43 @@
-import { composeParslet } from './Parslet.js'
+import type { ParsletFunction } from './Parslet.js'
 import { Precedence } from '../Precedence.js'
 // import { UnexpectedTypeError } from '../errors.js'
 import { assertRootResult } from '../assertTypes.js'
 
-export const conditionalParslet = composeParslet({
-  name: 'conditionalParslet',
-  precedence: Precedence.INFIX,
-  accept: type => type === 'extends',
-  parseInfix: (parser, left) => {
-    parser.consume('extends')
+export const conditionalParslet: ParsletFunction = (parser, precedence, left) => {
+  // `extends` takes the whole union or intersection on its left, not only its last element
+  const isElement = precedence === Precedence.UNION || precedence === Precedence.INTERSECTION
+  // As in TypeScript, the `extends` operand can only be a conditional in parentheses
+  const isExtendsOperand = parser.conditionalExtendsDepth === parser.bracketDepth
 
-    const { conditionalExtendsDepth } = parser
-    parser.conditionalExtendsDepth = parser.bracketDepth
-    let extendsType
-    try {
-      extendsType = assertRootResult(parser.parseType(Precedence.KEY_OF_TYPE_OF))
-    } finally {
-      parser.conditionalExtendsDepth = conditionalExtendsDepth
-    }
+  const accept = left !== null && parser.lexer.current.type === 'extends' &&
+    Precedence.INFIX > precedence && !isElement && !isExtendsOperand
 
-    parser.consume('?')
-
-    const trueType = parser.parseType(Precedence.KEY_VALUE)
-
-    parser.consume(':')
-
-    return {
-      type: 'JsdocTypeConditional',
-      checksType: assertRootResult(left),
-      extendsType,
-      trueType,
-      falseType: parser.parseType(Precedence.INFIX)
-    }
+  if (!accept) {
+    return null
   }
-})
+
+  parser.consume('extends')
+
+  const { conditionalExtendsDepth } = parser
+  parser.conditionalExtendsDepth = parser.bracketDepth
+  let extendsType
+  try {
+    extendsType = parser.parseType(Precedence.KEY_VALUE)
+  } finally {
+    parser.conditionalExtendsDepth = conditionalExtendsDepth
+  }
+
+  parser.consume('?')
+
+  const trueType = parser.parseType(Precedence.KEY_VALUE)
+
+  parser.consume(':')
+
+  return {
+    type: 'JsdocTypeConditional',
+    checksType: assertRootResult(left),
+    extendsType,
+    trueType,
+    falseType: parser.parseType(Precedence.KEY_VALUE)
+  }
+}

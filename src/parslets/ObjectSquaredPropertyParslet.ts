@@ -98,6 +98,8 @@ export const objectSquaredPropertyParslet = composeParslet({
     ) {
       const parentParser = parser.baseParser
       parentParser.acceptLexerState(parser)
+      // `parser` consumed the opening bracket, `parentParser` will consume the closing one
+      parentParser.bracketDepth++
 
       // Allow unions and other infix types within the mapped `in` clause
       const mappedTypeRight = parentParser.parseType(Precedence.INDEX_BRACKETS)
