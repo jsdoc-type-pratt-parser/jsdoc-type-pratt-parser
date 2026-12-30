@@ -9,7 +9,7 @@ export const readonlyArrayParslet = composeParslet({
     parser.consume('readonly')
     return {
       type: 'JsdocTypeReadonlyArray',
-      element: assertArrayOrTupleResult(parser.parseIntermediateType(Precedence.ALL))
+      element: assertArrayOrTupleResult(parser.parseIntermediateType(Precedence.KEY_OF_TYPE_OF))
     }
   }
 })
