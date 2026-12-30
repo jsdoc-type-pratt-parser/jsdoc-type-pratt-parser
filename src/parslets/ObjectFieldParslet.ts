@@ -17,13 +17,13 @@ export function createObjectFieldParslet ({ allowSquaredProperties, allowKeyType
       let optional = false
       let readonlyProperty = false
 
-      if (allowOptional && left.type === 'JsdocTypeNullable') {
-        optional = true
+      if (allowReadonly && left.type === 'JsdocTypeReadonlyProperty') {
+        readonlyProperty = true
         left = left.element
       }
 
-      if (allowReadonly && left.type === 'JsdocTypeReadonlyProperty') {
-        readonlyProperty = true
+      if (allowOptional && left.type === 'JsdocTypeNullable') {
+        optional = true
         left = left.element
       }
 

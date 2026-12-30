@@ -23,7 +23,7 @@ describe('API errors', () => {
       ['typescript', '(1) => string', 'JsdocTypeNumber', 'Expected a name or a key-value pair.'],
       ['typescript', '1: T', 'JsdocTypeNumber', 'Expected a name before the colon.'],
       ['typescript', '{f(1: T): T}', 'JsdocTypeNumber', 'Expected a name or a parameter list before the colon.'],
-      ['typescript', '{readonly string?: string}', 'JsdocTypeNullable', 'Expected a name, a number, a quoted string, an index signature, or a mapped type as the object key.'],
+      ['typescript', '{readonly string??: string}', 'JsdocTypeNullable', 'Expected a name, a number, a quoted string, an index signature, or a mapped type as the object key.'],
       ['closure', '{1?: string}', 'JsdocTypeNullable', 'Expected a name, a number, or a quoted string as the object key.'],
       ['jsdoc', '(foo, bar)', 'JsdocTypeParameterList', 'Expected a standalone type expression.']
     ] as const) {
