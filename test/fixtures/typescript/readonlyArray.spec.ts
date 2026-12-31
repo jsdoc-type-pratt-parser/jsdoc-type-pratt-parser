@@ -53,6 +53,111 @@ describe('typescript readonly arrays and tuples', () => {
     })
   })
 
+  describe('should parse a readonly array in a union', () => {
+    testFixture({
+      input: 'readonly string[] | null',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeUnion',
+        elements: [
+          {
+            type: 'JsdocTypeReadonlyArray',
+            element: {
+              type: 'JsdocTypeGeneric',
+              left: {
+                type: 'JsdocTypeName',
+                value: 'Array'
+              },
+              elements: [
+                {
+                  type: 'JsdocTypeName',
+                  value: 'string'
+                }
+              ],
+              meta: {
+                brackets: 'square',
+                dot: false
+              }
+            }
+          },
+          {
+            type: 'JsdocTypeNull'
+          }
+        ]
+      }
+    })
+  })
+
+  describe('should parse a readonly tuple in the middle of a union', () => {
+    testFixture({
+      input: 'null | readonly [string, number] | undefined',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeUnion',
+        elements: [
+          {
+            type: 'JsdocTypeNull'
+          },
+          {
+            type: 'JsdocTypeReadonlyArray',
+            element: {
+              type: 'JsdocTypeTuple',
+              elements: [
+                {
+                  type: 'JsdocTypeName',
+                  value: 'string'
+                },
+                {
+                  type: 'JsdocTypeName',
+                  value: 'number'
+                }
+              ]
+            }
+          },
+          {
+            type: 'JsdocTypeUndefined'
+          }
+        ]
+      }
+    })
+  })
+
+  describe('should parse a readonly array in an intersection', () => {
+    testFixture({
+      input: 'readonly string[] & Foo',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeIntersection',
+        elements: [
+          {
+            type: 'JsdocTypeReadonlyArray',
+            element: {
+              type: 'JsdocTypeGeneric',
+              left: {
+                type: 'JsdocTypeName',
+                value: 'Array'
+              },
+              elements: [
+                {
+                  type: 'JsdocTypeName',
+                  value: 'string'
+                }
+              ],
+              meta: {
+                brackets: 'square',
+                dot: false
+              }
+            }
+          },
+          {
+            type: 'JsdocTypeName',
+            value: 'Foo'
+          }
+        ]
+      }
+    })
+  })
+
   describe('should throw with bad type', () => {
     it('does not allow a plain string type', () => {
       expect(() => {
