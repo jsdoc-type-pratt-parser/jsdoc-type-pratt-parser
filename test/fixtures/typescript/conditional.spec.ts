@@ -69,6 +69,176 @@ describe('typescript conditional', () => {
     })
   })
 
+  describe('should parse a union in `extends`', () => {
+    testFixture({
+      input: 'A extends B | C ? D : E',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeConditional',
+        checksType: {
+          type: 'JsdocTypeName',
+          value: 'A'
+        },
+        extendsType: {
+          type: 'JsdocTypeUnion',
+          elements: [
+            {
+              type: 'JsdocTypeName',
+              value: 'B'
+            },
+            {
+              type: 'JsdocTypeName',
+              value: 'C'
+            }
+          ]
+        },
+        trueType: {
+          type: 'JsdocTypeName',
+          value: 'D'
+        },
+        falseType: {
+          type: 'JsdocTypeName',
+          value: 'E'
+        }
+      }
+    })
+  })
+
+  describe('should parse a union in the checked type and in the false branch', () => {
+    testFixture({
+      input: 'A | B extends C ? D : E | F',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeConditional',
+        checksType: {
+          type: 'JsdocTypeUnion',
+          elements: [
+            {
+              type: 'JsdocTypeName',
+              value: 'A'
+            },
+            {
+              type: 'JsdocTypeName',
+              value: 'B'
+            }
+          ]
+        },
+        extendsType: {
+          type: 'JsdocTypeName',
+          value: 'C'
+        },
+        trueType: {
+          type: 'JsdocTypeName',
+          value: 'D'
+        },
+        falseType: {
+          type: 'JsdocTypeUnion',
+          elements: [
+            {
+              type: 'JsdocTypeName',
+              value: 'E'
+            },
+            {
+              type: 'JsdocTypeName',
+              value: 'F'
+            }
+          ]
+        }
+      }
+    })
+  })
+
+  describe('should parse a conditional in the false branch', () => {
+    testFixture({
+      input: 'A extends B ? C : D extends E ? F : G',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeConditional',
+        checksType: {
+          type: 'JsdocTypeName',
+          value: 'A'
+        },
+        extendsType: {
+          type: 'JsdocTypeName',
+          value: 'B'
+        },
+        trueType: {
+          type: 'JsdocTypeName',
+          value: 'C'
+        },
+        falseType: {
+          type: 'JsdocTypeConditional',
+          checksType: {
+            type: 'JsdocTypeName',
+            value: 'D'
+          },
+          extendsType: {
+            type: 'JsdocTypeName',
+            value: 'E'
+          },
+          trueType: {
+            type: 'JsdocTypeName',
+            value: 'F'
+          },
+          falseType: {
+            type: 'JsdocTypeName',
+            value: 'G'
+          }
+        }
+      }
+    })
+  })
+
+  describe('should parse an optional mapped type in `extends`', () => {
+    testFixture({
+      input: 'A extends {[K in B]?: C} ? D : E',
+      modes: ['typescript'],
+      expected: {
+        type: 'JsdocTypeConditional',
+        checksType: {
+          type: 'JsdocTypeName',
+          value: 'A'
+        },
+        extendsType: {
+          type: 'JsdocTypeObject',
+          meta: {
+            separator: 'comma'
+          },
+          elements: [
+            {
+              type: 'JsdocTypeObjectField',
+              key: {
+                type: 'JsdocTypeMappedType',
+                key: 'K',
+                right: {
+                  type: 'JsdocTypeName',
+                  value: 'B'
+                }
+              },
+              right: {
+                type: 'JsdocTypeName',
+                value: 'C'
+              },
+              optional: true,
+              readonly: false,
+              meta: {
+                quote: undefined
+              }
+            }
+          ]
+        },
+        trueType: {
+          type: 'JsdocTypeName',
+          value: 'D'
+        },
+        falseType: {
+          type: 'JsdocTypeName',
+          value: 'E'
+        }
+      }
+    })
+  })
+
   describe('should support `infer` within a conditional', () => {
     testFixture({
       input: 'A extends B<infer b> ? b : C',
