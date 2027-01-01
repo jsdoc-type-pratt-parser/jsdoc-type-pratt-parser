@@ -23,6 +23,7 @@ import { arrowFunctionParslet } from '../parslets/ArrowFunctionParslet.js'
 import { genericArrowFunctionParslet } from '../parslets/GenericArrowFunctionParslet.js'
 import { createNamePathParslet } from '../parslets/NamePathParslet.js'
 import { intersectionParslet } from '../parslets/IntersectionParslet.js'
+import { leadingTypeOperatorParslet } from '../parslets/LeadingTypeOperatorParslet.js'
 import { predicateParslet } from '../parslets/predicateParslet.js'
 import { createObjectFieldParslet } from '../parslets/ObjectFieldParslet.js'
 import { createKeyValueParslet } from '../parslets/KeyValueParslet.js'
@@ -104,6 +105,7 @@ export const typescriptGrammar: Grammar = [
     pathGrammar
   }),
   intersectionParslet,
+  leadingTypeOperatorParslet,
   predicateParslet,
   templateLiteralParslet,
   createKeyValueParslet({
